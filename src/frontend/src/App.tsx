@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import LabOrders from "./pages/LabOrders";
 import Patients from "./pages/Patients";
 import Prescriptions from "./pages/Prescriptions";
+import Staff from "./pages/Staff";
 import type { Page } from "./types";
 
 export default function App() {
@@ -31,6 +32,8 @@ export default function App() {
         return <LabOrders />;
       case "billing":
         return <Billing />;
+      case "staff":
+        return <Staff />;
       default:
         return <Dashboard onNavigate={setActivePage} />;
     }

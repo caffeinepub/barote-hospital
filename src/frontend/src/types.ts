@@ -24,7 +24,8 @@ export type Page =
   | "consultations"
   | "prescriptions"
   | "lab"
-  | "billing";
+  | "billing"
+  | "staff";
 
 // Date helpers
 export function nsToDate(ns: bigint): Date {

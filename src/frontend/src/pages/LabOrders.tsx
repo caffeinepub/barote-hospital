@@ -34,7 +34,7 @@ function emptyForm() {
     patientId: "",
     patientName: "",
     testName: "",
-    orderedBy: "Dr. Anita Sharma",
+    orderedBy: "Dr. Ashish R. Barote",
     orderedDate: "",
     status: Status.ordered,
     results: "",

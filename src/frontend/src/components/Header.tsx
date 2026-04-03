@@ -10,6 +10,7 @@ const PAGE_TITLES: Record<Page, string> = {
   prescriptions: "Prescriptions",
   lab: "Lab & Diagnostics",
   billing: "Billing",
+  staff: "Staff Management",
 };
 
 interface HeaderProps {
@@ -61,11 +62,11 @@ export default function Header({ onMenuClick, activePage }: HeaderProps) {
 
         <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-border">
           <div className="h-8 w-8 rounded-full bg-pink-400 flex items-center justify-center">
-            <span className="text-xs font-bold text-white">AS</span>
+            <span className="text-xs font-bold text-white">AB</span>
           </div>
           <div className="hidden md:block">
             <p className="text-xs font-semibold text-foreground leading-tight">
-              Dr. Anita Sharma
+              Dr. Ashish R. Barote
             </p>
             <p className="text-[10px] text-muted-foreground">Gynecologist</p>
           </div>

@@ -47,7 +47,7 @@ function emptyForm() {
   return {
     patientId: "",
     patientName: "",
-    doctorName: "Dr. Anita Sharma",
+    doctorName: "Dr. Ashish R. Barote",
     consultationId: "",
     date: "",
     nextVisitDate: "",

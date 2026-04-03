@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Receipt,
   Stethoscope,
+  UserCog,
   Users,
 } from "lucide-react";
 import type { Page } from "../types";
@@ -18,6 +19,7 @@ const navItems: { id: Page; label: string; icon: React.ElementType }[] = [
   { id: "prescriptions", label: "Prescriptions", icon: FileText },
   { id: "lab", label: "Lab & Diagnostics", icon: FlaskConical },
   { id: "billing", label: "Billing", icon: Receipt },
+  { id: "staff", label: "Staff", icon: UserCog },
 ];
 
 interface SidebarProps {
@@ -59,7 +61,7 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
         </div>
         <div className="min-w-0">
           <p className="text-xs font-semibold text-gray-800 truncate">
-            Dr. Anita Sharma
+            Dr. Ashish R. Barote
           </p>
           <p className="text-[11px] text-gray-500">Gynecologist</p>
         </div>
