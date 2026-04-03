@@ -1,0 +1,81 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+
+    /* Sidebar: soft blush/pink */
+    --sidebar: 0.94 0.025 10;
+    --sidebar-foreground: 0.18 0.02 10;
+    --sidebar-primary: 0.45 0.12 10;
+    --sidebar-primary-foreground: 1 0 0;
+    --sidebar-accent: 0.88 0.04 10;
+    --sidebar-accent-foreground: 0.18 0.02 10;
+    --sidebar-border: 0.86 0.04 10;
+    --sidebar-ring: 0.7 0.08 10;
+
+    /* Main: very light warm gray/off-white */
+    --background: 0.97 0.005 50;
+    --foreground: 0.13 0.01 10;
+
+    /* Cards: white */
+    --card: 1 0 0;
+    --card-foreground: 0.13 0.01 10;
+
+    --popover: 1 0 0;
+    --popover-foreground: 0.13 0.01 10;
+
+    /* Primary: dark charcoal */
+    --primary: 0.22 0.005 10;
+    --primary-foreground: 0.98 0 0;
+
+    /* Secondary: light pinkish */
+    --secondary: 0.95 0.02 10;
+    --secondary-foreground: 0.22 0.005 10;
+
+    --muted: 0.96 0.008 30;
+    --muted-foreground: 0.46 0.01 20;
+
+    --accent: 0.92 0.03 10;
+    --accent-foreground: 0.22 0.005 10;
+
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+
+    --border: 0.91 0.01 10;
+    --input: 0.93 0.01 10;
+    --ring: 0.6 0.06 10;
+
+    /* Chart */
+    --chart-1: 0.55 0.16 240;
+    --chart-2: 0.65 0.18 10;
+    --chart-3: 0.7 0.14 150;
+    --chart-4: 0.75 0.12 50;
+    --chart-5: 0.6 0.2 300;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    .print-only {
+      display: block !important;
+    }
+    body {
+      background: white !important;
+    }
+  }
+}
