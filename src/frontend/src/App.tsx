@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { useState } from "react";
 import Header from "./components/Header";
+import OfflineBanner from "./components/OfflineBanner";
 import Sidebar from "./components/Sidebar";
 import Appointments from "./pages/Appointments";
 import Billing from "./pages/Billing";
@@ -77,6 +78,7 @@ export default function App() {
           onMenuClick={() => setSidebarOpen(true)}
           activePage={activePage}
         />
+        <OfflineBanner />
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
           {renderPage()}
         </main>

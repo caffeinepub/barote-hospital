@@ -1,0 +1,22 @@
+{
+  "name": "Barote Hospital",
+  "short_name": "Barote",
+  "description": "Barote Hospital Management System",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e91e63",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/generated/barote-hospital-logo.dim_200x200.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/generated/barote-hospital-logo.dim_200x200.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

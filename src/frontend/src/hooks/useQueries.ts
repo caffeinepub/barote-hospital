@@ -10,6 +10,7 @@ import type {
   T__2 as Patient,
   T as Prescription,
 } from "../backend";
+import { loadFromCache, saveToCache } from "../utils/offlineCache";
 import { useActor } from "./useActor";
 
 // --- Patients ---
@@ -18,10 +19,13 @@ export function usePatients() {
   return useQuery<Patient[]>({
     queryKey: ["patients"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllPatients();
+      if (!actor) return loadFromCache<Patient[]>("patients") ?? [];
+      const data = await actor.getAllPatients();
+      saveToCache("patients", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () => loadFromCache<Patient[]>("patients") ?? undefined,
   });
 }
 
@@ -59,10 +63,14 @@ export function useAppointments() {
   return useQuery<Appointment[]>({
     queryKey: ["appointments"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllAppointments();
+      if (!actor) return loadFromCache<Appointment[]>("appointments") ?? [];
+      const data = await actor.getAllAppointments();
+      saveToCache("appointments", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<Appointment[]>("appointments") ?? undefined,
   });
 }
 
@@ -100,10 +108,14 @@ export function useConsultations() {
   return useQuery<Consultation[]>({
     queryKey: ["consultations"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllConsultations();
+      if (!actor) return loadFromCache<Consultation[]>("consultations") ?? [];
+      const data = await actor.getAllConsultations();
+      saveToCache("consultations", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<Consultation[]>("consultations") ?? undefined,
   });
 }
 
@@ -144,10 +156,14 @@ export function usePrescriptions() {
   return useQuery<Prescription[]>({
     queryKey: ["prescriptions"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllPrescriptions();
+      if (!actor) return loadFromCache<Prescription[]>("prescriptions") ?? [];
+      const data = await actor.getAllPrescriptions();
+      saveToCache("prescriptions", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<Prescription[]>("prescriptions") ?? undefined,
   });
 }
 
@@ -185,10 +201,13 @@ export function useLabOrders() {
   return useQuery<LabOrder[]>({
     queryKey: ["laborders"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllLabOrders();
+      if (!actor) return loadFromCache<LabOrder[]>("laborders") ?? [];
+      const data = await actor.getAllLabOrders();
+      saveToCache("laborders", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () => loadFromCache<LabOrder[]>("laborders") ?? undefined,
   });
 }
 
@@ -226,10 +245,13 @@ export function useBills() {
   return useQuery<Bill[]>({
     queryKey: ["bills"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllBills();
+      if (!actor) return loadFromCache<Bill[]>("bills") ?? [];
+      const data = await actor.getAllBills();
+      saveToCache("bills", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () => loadFromCache<Bill[]>("bills") ?? undefined,
   });
 }
 
@@ -265,21 +287,35 @@ export function useDeleteBill() {
 }
 
 // --- Dashboard Stats ---
+type DashboardStats = {
+  totalPatients: bigint;
+  todaysAppointments: bigint;
+  pendingAppointments: bigint;
+  totalRevenue: number;
+};
+
 export function useDashboardStats() {
   const { actor, isFetching } = useActor();
-  return useQuery({
+  return useQuery<DashboardStats>({
     queryKey: ["dashboard"],
     queryFn: async () => {
-      if (!actor)
-        return {
-          totalPatients: BigInt(0),
-          todaysAppointments: BigInt(0),
-          pendingAppointments: BigInt(0),
-          totalRevenue: 0,
-        };
-      return actor.getDashboardStats();
+      if (!actor) {
+        return (
+          loadFromCache<DashboardStats>("dashboard") ?? {
+            totalPatients: BigInt(0),
+            todaysAppointments: BigInt(0),
+            pendingAppointments: BigInt(0),
+            totalRevenue: 0,
+          }
+        );
+      }
+      const data = await actor.getDashboardStats();
+      saveToCache("dashboard", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<DashboardStats>("dashboard") ?? undefined,
   });
 }
 
@@ -289,10 +325,15 @@ export function useMedicineCategories() {
   return useQuery<MedicineCategory[]>({
     queryKey: ["medicineCategories"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllMedicineCategories();
+      if (!actor)
+        return loadFromCache<MedicineCategory[]>("medicineCategories") ?? [];
+      const data = await actor.getAllMedicineCategories();
+      saveToCache("medicineCategories", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<MedicineCategory[]>("medicineCategories") ?? undefined,
   });
 }
 
@@ -336,10 +377,17 @@ export function useMedicineCatalogItems() {
   return useQuery<MedicineCatalogItem[]>({
     queryKey: ["medicineCatalogItems"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllMedicineCatalogItems();
+      if (!actor)
+        return (
+          loadFromCache<MedicineCatalogItem[]>("medicineCatalogItems") ?? []
+        );
+      const data = await actor.getAllMedicineCatalogItems();
+      saveToCache("medicineCatalogItems", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<MedicineCatalogItem[]>("medicineCatalogItems") ?? undefined,
   });
 }
 
@@ -389,10 +437,15 @@ export function useModelPrescriptions() {
   return useQuery<ModelPrescription[]>({
     queryKey: ["modelPrescriptions"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllModelPrescriptions();
+      if (!actor)
+        return loadFromCache<ModelPrescription[]>("modelPrescriptions") ?? [];
+      const data = await actor.getAllModelPrescriptions();
+      saveToCache("modelPrescriptions", data);
+      return data;
     },
     enabled: !!actor && !isFetching,
+    placeholderData: () =>
+      loadFromCache<ModelPrescription[]>("modelPrescriptions") ?? undefined,
   });
 }
 
