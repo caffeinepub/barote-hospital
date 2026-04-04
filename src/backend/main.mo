@@ -7,10 +7,10 @@ import Order "mo:core/Order";
 import Runtime "mo:core/Runtime";
 import Iter "mo:core/Iter";
 import Array "mo:core/Array";
-import Migration "migration";
+
 import Set "mo:core/Set";
 
-(with migration = Migration.run)
+
 actor {
   module Patient {
     public type Gender = {

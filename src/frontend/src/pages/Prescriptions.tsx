@@ -19,6 +19,7 @@ import {
   Plus,
   PlusCircle,
   Printer,
+  Save,
   Search,
   Trash2,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import type { T__1 as Medicine, T as Prescription } from "../backend";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Modal from "../components/Modal";
 import {
+  useCreateMedicineCatalogItem,
   useCreateModelPrescription,
   useCreatePrescription,
   useDeleteModelPrescription,
@@ -101,6 +103,7 @@ export default function Prescriptions() {
   const createTemplate = useCreateModelPrescription();
   const updateTemplate = useUpdateModelPrescription();
   const deleteTemplate = useDeleteModelPrescription();
+  const createCatalogItem = useCreateMedicineCatalogItem();
 
   // Prescription list state
   const [search, setSearch] = useState("");
@@ -243,6 +246,40 @@ export default function Prescriptions() {
           : m,
       ),
     );
+  }
+
+  async function handleSaveManualMedicine(
+    i: number,
+    source: "prescription" | "template" = "prescription",
+  ) {
+    const medList = source === "prescription" ? medicines : templateMedicines;
+    const setMedList =
+      source === "prescription" ? setMedicines : setTemplateMedicines;
+    const name = medList[i]?.name?.trim();
+    if (!name) {
+      toast.error("Please enter a medicine name first");
+      return;
+    }
+    // Find or use first available category, fallback to BigInt(1)
+    const customCat = categories.find((c) => c.name.toLowerCase() === "custom");
+    const categoryId = customCat
+      ? BigInt(customCat.id)
+      : categories.length > 0
+        ? BigInt(categories[0].id)
+        : BigInt(1);
+    try {
+      await createCatalogItem.mutateAsync({
+        categoryId,
+        name,
+        defaultDosage: "",
+      });
+      toast.success(`"${name}" saved to catalog`);
+      setMedList((prev) =>
+        prev.map((m, idx) => (idx === i ? { ...m, isManual: false } : m)),
+      );
+    } catch {
+      toast.error("Failed to save medicine to catalog");
+    }
   }
 
   function loadTemplate(template: ModelPrescription) {
@@ -907,6 +944,21 @@ export default function Prescriptions() {
                           variant="outline"
                           size="sm"
                           className="h-8 text-xs px-2"
+                          onClick={() =>
+                            handleSaveManualMedicine(i, "prescription")
+                          }
+                          disabled={
+                            createCatalogItem.isPending || !med.name.trim()
+                          }
+                          title="Save to catalog for future use"
+                        >
+                          <Save className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs px-2"
                           onClick={() => updateMedField(i, "isManual", false)}
                         >
                           List
@@ -1149,6 +1201,21 @@ export default function Prescriptions() {
                           placeholder="Enter medicine name"
                           className="h-8 text-xs flex-1"
                         />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs px-2"
+                          onClick={() =>
+                            handleSaveManualMedicine(i, "template")
+                          }
+                          disabled={
+                            createCatalogItem.isPending || !med.name.trim()
+                          }
+                          title="Save to catalog for future use"
+                        >
+                          <Save className="h-3 w-3" />
+                        </Button>
                         <Button
                           type="button"
                           variant="outline"
