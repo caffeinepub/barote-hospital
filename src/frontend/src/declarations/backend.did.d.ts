@@ -104,23 +104,60 @@ export interface T__6 {
   'doctorName' : string,
   'reason' : string,
 }
+export interface T__7 {
+  'id' : bigint,
+  'name' : string,
+  'notes' : string,
+  'doctorName' : string,
+  'medicines' : Array<T__1>,
+}
+export interface T__8 { 'id' : bigint, 'name' : string }
+export interface T__9 {
+  'id' : bigint,
+  'categoryId' : bigint,
+  'categoryName' : string,
+  'defaultDosage' : string,
+  'name' : string,
+}
 export interface _SERVICE {
   'createAppointment' : ActorMethod<[T__6], bigint>,
   'createBill' : ActorMethod<[T__5], bigint>,
   'createConsultation' : ActorMethod<[T__4], bigint>,
   'createLabOrder' : ActorMethod<[T__3], bigint>,
+  'createMedicineCatalogItem' : ActorMethod<
+    [{ 'categoryId' : bigint, 'defaultDosage' : string, 'name' : string }],
+    bigint
+  >,
+  'createMedicineCategory' : ActorMethod<[string], bigint>,
+  'createModelPrescription' : ActorMethod<
+    [
+      {
+        'name' : string,
+        'notes' : string,
+        'doctorName' : string,
+        'medicines' : Array<T__1>,
+      },
+    ],
+    bigint
+  >,
   'createPatient' : ActorMethod<[T__2], bigint>,
   'createPrescription' : ActorMethod<[T], bigint>,
   'deleteAppointment' : ActorMethod<[bigint], undefined>,
   'deleteBill' : ActorMethod<[bigint], undefined>,
   'deleteConsultation' : ActorMethod<[bigint], undefined>,
   'deleteLabOrder' : ActorMethod<[bigint], undefined>,
+  'deleteMedicineCatalogItem' : ActorMethod<[bigint], undefined>,
+  'deleteMedicineCategory' : ActorMethod<[bigint], undefined>,
+  'deleteModelPrescription' : ActorMethod<[bigint], undefined>,
   'deletePatient' : ActorMethod<[bigint], undefined>,
   'deletePrescription' : ActorMethod<[bigint], undefined>,
   'getAllAppointments' : ActorMethod<[], Array<T__6>>,
   'getAllBills' : ActorMethod<[], Array<T__5>>,
   'getAllConsultations' : ActorMethod<[], Array<T__4>>,
   'getAllLabOrders' : ActorMethod<[], Array<T__3>>,
+  'getAllMedicineCatalogItems' : ActorMethod<[], Array<T__9>>,
+  'getAllMedicineCategories' : ActorMethod<[], Array<T__8>>,
+  'getAllModelPrescriptions' : ActorMethod<[], Array<T__7>>,
   'getAllPatients' : ActorMethod<[], Array<T__2>>,
   'getAllPrescriptions' : ActorMethod<[], Array<T>>,
   'getAppointment' : ActorMethod<[bigint], T__6>,
@@ -140,6 +177,10 @@ export interface _SERVICE {
   >,
   'getLabOrder' : ActorMethod<[bigint], T__3>,
   'getLabOrdersByPatientId' : ActorMethod<[bigint], Array<T__3>>,
+  'getMedicineCatalogItem' : ActorMethod<[bigint], T__9>,
+  'getMedicineCatalogItemsByCategory' : ActorMethod<[bigint], Array<T__9>>,
+  'getMedicineCategory' : ActorMethod<[bigint], T__8>,
+  'getModelPrescription' : ActorMethod<[bigint], T__7>,
   'getPatient' : ActorMethod<[bigint], T__2>,
   'getPrescription' : ActorMethod<[bigint], T>,
   'getPrescriptionsByPatientId' : ActorMethod<[bigint], Array<T>>,
@@ -147,6 +188,26 @@ export interface _SERVICE {
   'updateBill' : ActorMethod<[bigint, T__5], undefined>,
   'updateConsultation' : ActorMethod<[bigint, T__4], undefined>,
   'updateLabOrder' : ActorMethod<[bigint, T__3], undefined>,
+  'updateMedicineCatalogItem' : ActorMethod<
+    [
+      bigint,
+      { 'categoryId' : bigint, 'defaultDosage' : string, 'name' : string },
+    ],
+    undefined
+  >,
+  'updateMedicineCategory' : ActorMethod<[bigint, string], undefined>,
+  'updateModelPrescription' : ActorMethod<
+    [
+      bigint,
+      {
+        'name' : string,
+        'notes' : string,
+        'doctorName' : string,
+        'medicines' : Array<T__1>,
+      },
+    ],
+    undefined
+  >,
   'updatePatient' : ActorMethod<[bigint, T__2], undefined>,
   'updatePrescription' : ActorMethod<[bigint, T], undefined>,
 }

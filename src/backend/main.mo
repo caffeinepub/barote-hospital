@@ -7,7 +7,10 @@ import Order "mo:core/Order";
 import Runtime "mo:core/Runtime";
 import Iter "mo:core/Iter";
 import Array "mo:core/Array";
+import Migration "migration";
+import Set "mo:core/Set";
 
+(with migration = Migration.run)
 actor {
   module Patient {
     public type Gender = {
@@ -167,12 +170,54 @@ actor {
     };
   };
 
+  module MedicineCategory {
+    public type T = {
+      id : Nat;
+      name : Text;
+    };
+
+    public func compare(m1 : T, m2 : T) : Order.Order {
+      Nat.compare(m1.id, m2.id);
+    };
+  };
+
+  module MedicineCatalogItem {
+    public type T = {
+      id : Nat;
+      name : Text;
+      categoryId : Nat;
+      categoryName : Text;
+      defaultDosage : Text;
+    };
+
+    public func compare(m1 : T, m2 : T) : Order.Order {
+      Nat.compare(m1.id, m2.id);
+    };
+  };
+
+  module ModelPrescription {
+    public type T = {
+      id : Nat;
+      name : Text;
+      doctorName : Text;
+      medicines : [Medicine.T];
+      notes : Text;
+    };
+
+    public func compare(m1 : T, m2 : T) : Order.Order {
+      Nat.compare(m1.id, m2.id);
+    };
+  };
+
   let patients = Map.empty<Nat, Patient.T>();
   let appointments = Map.empty<Nat, Appointment.T>();
   let consultations = Map.empty<Nat, Consultation.T>();
   let prescriptions = Map.empty<Nat, Prescription.T>();
   let labOrders = Map.empty<Nat, LabOrder.T>();
   let bills = Map.empty<Nat, Bill.T>();
+  let medicineCategories = Map.fromIter<Nat, MedicineCategory.T>([(1, { id = 1; name = "Antibiotics" })].values());
+  let medicineCatalogItems = Map.fromIter<Nat, MedicineCatalogItem.T>([(1, { id = 1; name = "Paracetamol"; categoryId = 3; categoryName = "Analgesics"; defaultDosage = "500mg" })].values());
+  let modelPrescriptions = Map.fromIter<Nat, ModelPrescription.T>([(1, { id = 1; name = "Flu Treatment"; doctorName = "Dr. Smith"; medicines = [{ name = "Paracetamol"; dosage = "500mg"; quantity = 10 }]; notes = "Take with food" })].values());
 
   var nextPatientId = 1;
   var nextAppointmentId = 1;
@@ -180,6 +225,9 @@ actor {
   var nextPrescriptionId = 1;
   var nextLabOrderId = 1;
   var nextBillId = 1;
+  var nextMedicineCategoryId = 8;
+  var nextMedicineCatalogItemId = 14;
+  var nextModelPrescriptionId = 4;
 
   public shared ({ caller }) func createPatient(patient : Patient.T) : async Nat {
     let id = nextPatientId;
@@ -400,6 +448,176 @@ actor {
     bills.values().toArray().filter(func(b) { b.patientId == patientId }).sort();
   };
 
+  public shared ({ caller }) func createMedicineCategory(name : Text) : async Nat {
+    if (medicineCategories.values().toArray().any(func(c) { c.name == name })) {
+      Runtime.trap("Medicine category already exists");
+    };
+
+    let id = nextMedicineCategoryId;
+    let newCategory : MedicineCategory.T = {
+      id;
+      name;
+    };
+
+    medicineCategories.add(id, newCategory);
+    nextMedicineCategoryId += 1;
+    id;
+  };
+
+  public shared ({ caller }) func updateMedicineCategory(id : Nat, name : Text) : async () {
+    switch (medicineCategories.get(id)) {
+      case (null) { Runtime.trap("Medicine category not found") };
+      case (?category) {
+        let updatedCategory : MedicineCategory.T = {
+          category with
+          name;
+        };
+        medicineCategories.add(id, updatedCategory);
+      };
+    };
+  };
+
+  public shared ({ caller }) func deleteMedicineCategory(id : Nat) : async () {
+    if (not medicineCategories.containsKey(id)) { Runtime.trap("Medicine category not found") };
+    medicineCategories.remove(id);
+  };
+
+  public query ({ caller }) func getMedicineCategory(id : Nat) : async MedicineCategory.T {
+    switch (medicineCategories.get(id)) {
+      case (null) { Runtime.trap("Medicine category not found") };
+      case (?category) { category };
+    };
+  };
+
+  public query ({ caller }) func getAllMedicineCategories() : async [MedicineCategory.T] {
+    medicineCategories.values().toArray().sort();
+  };
+
+  public shared ({ caller }) func createMedicineCatalogItem(item : {
+    name : Text;
+    categoryId : Nat;
+    defaultDosage : Text;
+  }) : async Nat {
+    let category = switch (medicineCategories.get(item.categoryId)) {
+      case (null) { Runtime.trap("Invalid category id") };
+      case (?cat) { cat };
+    };
+
+    let id = nextMedicineCatalogItemId;
+    let newItem : MedicineCatalogItem.T = {
+      id;
+      name = item.name;
+      categoryId = item.categoryId;
+      categoryName = category.name; // Save name for simpler queries, costly update if name changes
+      defaultDosage = item.defaultDosage;
+    };
+
+    medicineCatalogItems.add(id, newItem);
+    nextMedicineCatalogItemId += 1;
+    id;
+  };
+
+  public shared ({ caller }) func updateMedicineCatalogItem(id : Nat, item : {
+    name : Text;
+    categoryId : Nat;
+    defaultDosage : Text;
+  }) : async () {
+    switch (medicineCatalogItems.get(id)) {
+      case (null) { Runtime.trap("Medicine catalog item not found") };
+      case (?oldItem) {
+        let category = switch (medicineCategories.get(item.categoryId)) {
+          case (null) { Runtime.trap("Invalid category id") };
+          case (?cat) { cat };
+        };
+        let updatedItem : MedicineCatalogItem.T = {
+          oldItem with
+          name = item.name;
+          categoryId = item.categoryId;
+          categoryName = category.name;
+          defaultDosage = item.defaultDosage;
+        };
+        medicineCatalogItems.add(id, updatedItem);
+      };
+    };
+  };
+
+  public shared ({ caller }) func deleteMedicineCatalogItem(id : Nat) : async () {
+    if (not medicineCatalogItems.containsKey(id)) { Runtime.trap("Medicine catalog item not found") };
+    medicineCatalogItems.remove(id);
+  };
+
+  public query ({ caller }) func getMedicineCatalogItem(id : Nat) : async MedicineCatalogItem.T {
+    switch (medicineCatalogItems.get(id)) {
+      case (null) { Runtime.trap("Medicine catalog item not found") };
+      case (?item) { item };
+    };
+  };
+
+  public query ({ caller }) func getAllMedicineCatalogItems() : async [MedicineCatalogItem.T] {
+    medicineCatalogItems.values().toArray().sort();
+  };
+
+  public query ({ caller }) func getMedicineCatalogItemsByCategory(categoryId : Nat) : async [MedicineCatalogItem.T] {
+    medicineCatalogItems.values().toArray().filter(func(item) { item.categoryId == categoryId }).sort();
+  };
+
+  public shared ({ caller }) func createModelPrescription(model : {
+    name : Text;
+    doctorName : Text;
+    medicines : [Medicine.T];
+    notes : Text;
+  }) : async Nat {
+    let id = nextModelPrescriptionId;
+    let newModel : ModelPrescription.T = {
+      id;
+      name = model.name;
+      doctorName = model.doctorName;
+      medicines = model.medicines;
+      notes = model.notes;
+    };
+
+    modelPrescriptions.add(id, newModel);
+    nextModelPrescriptionId += 1;
+    id;
+  };
+
+  public shared ({ caller }) func updateModelPrescription(id : Nat, model : {
+    name : Text;
+    doctorName : Text;
+    medicines : [Medicine.T];
+    notes : Text;
+  }) : async () {
+    switch (modelPrescriptions.get(id)) {
+      case (null) { Runtime.trap("Model prescription not found") };
+      case (?oldModel) {
+        let updatedModel : ModelPrescription.T = {
+          oldModel with
+          name = model.name;
+          doctorName = model.doctorName;
+          medicines = model.medicines;
+          notes = model.notes;
+        };
+        modelPrescriptions.add(id, updatedModel);
+      };
+    };
+  };
+
+  public shared ({ caller }) func deleteModelPrescription(id : Nat) : async () {
+    if (not modelPrescriptions.containsKey(id)) { Runtime.trap("Model prescription not found") };
+    modelPrescriptions.remove(id);
+  };
+
+  public query ({ caller }) func getModelPrescription(id : Nat) : async ModelPrescription.T {
+    switch (modelPrescriptions.get(id)) {
+      case (null) { Runtime.trap("Model prescription not found") };
+      case (?model) { model };
+    };
+  };
+
+  public query ({ caller }) func getAllModelPrescriptions() : async [ModelPrescription.T] {
+    modelPrescriptions.values().toArray().sort();
+  };
+
   public query ({ caller }) func getDashboardStats() : async {
     totalPatients : Nat;
     todaysAppointments : Nat;
@@ -446,21 +664,6 @@ actor {
     };
   };
 
-  system func preupgrade() {
-    patients.clear();
-    appointments.clear();
-    consultations.clear();
-    prescriptions.clear();
-    labOrders.clear();
-    bills.clear();
-  };
-
-  system func postupgrade() {
-    nextPatientId := 1;
-    nextAppointmentId := 1;
-    nextConsultationId := 1;
-    nextPrescriptionId := 1;
-    nextLabOrderId := 1;
-    nextBillId := 1;
-  };
+  system func preupgrade() { /* Persistent upgrax */ };
+  system func postupgrade() {};
 };

@@ -33,7 +33,13 @@ import {
   useLabOrders,
   usePrescriptions,
 } from "../hooks/useQueries";
-import { dateStrToNs, nsToDateStr, nsToInputDate, todayNs } from "../types";
+import {
+  dateStrToNs,
+  formatUID,
+  nsToDateStr,
+  nsToInputDate,
+  todayNs,
+} from "../types";
 
 const BLOOD_TYPES = Object.values(BloodType);
 const GENDERS = Object.values(Gender);
@@ -97,9 +103,18 @@ export default function Patients() {
   const [deleteId, setDeleteId] = useState<bigint | null>(null);
   const [detailPatient, setDetailPatient] = useState<Patient | null>(null);
 
-  const filtered = patients.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  // Search by name OR UID (e.g. "BH-0001" or "bh-1" or "0001")
+  const filtered = patients.filter((p) => {
+    const q = search.toLowerCase().trim();
+    if (!q) return true;
+    if (p.name.toLowerCase().includes(q)) return true;
+    const uid = formatUID(p.id).toLowerCase();
+    if (uid.includes(q)) return true;
+    // Also match just the numeric part
+    const numPart = String(Number(p.id));
+    if (numPart === q) return true;
+    return false;
+  });
 
   function openAdd() {
     setEditingPatient(null);
@@ -193,8 +208,13 @@ export default function Patients() {
           &larr; Back to Patients
         </button>
         <div className="mb-4">
-          <h2 className="text-xl font-bold">{detailPatient.name}</h2>
-          <p className="text-sm text-muted-foreground">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-xl font-bold">{detailPatient.name}</h2>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-pink-100 text-pink-700 text-xs font-bold font-mono tracking-wider">
+              {formatUID(detailPatient.id)}
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground mt-1">
             {String(detailPatient.age)} yrs &bull; {detailPatient.gender} &bull;{" "}
             {bloodTypeLabel(detailPatient.bloodType)} &bull;{" "}
             {detailPatient.contact}
@@ -233,12 +253,27 @@ export default function Patients() {
 
           <TabsContent value="overview">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                ["Date of Birth", nsToDateStr(detailPatient.dob)],
-                ["Blood Type", bloodTypeLabel(detailPatient.bloodType)],
-                ["Contact", detailPatient.contact],
-                ["Address", detailPatient.address],
-              ].map(([k, v]) => (
+              <Card className="shadow-xs border sm:col-span-2">
+                <CardContent className="p-3">
+                  <p className="text-xs text-muted-foreground">
+                    Registration Number (UID)
+                  </p>
+                  <p className="text-lg font-bold font-mono text-pink-600 mt-0.5">
+                    {formatUID(detailPatient.id)}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Permanent ID &mdash; does not change
+                  </p>
+                </CardContent>
+              </Card>
+              {(
+                [
+                  ["Date of Birth", nsToDateStr(detailPatient.dob)],
+                  ["Blood Type", bloodTypeLabel(detailPatient.bloodType)],
+                  ["Contact", detailPatient.contact],
+                  ["Address", detailPatient.address],
+                ] as [string, string][]
+              ).map(([k, v]) => (
                 <Card key={k} className="shadow-xs border">
                   <CardContent className="p-3">
                     <p className="text-xs text-muted-foreground">{k}</p>
@@ -401,7 +436,7 @@ export default function Patients() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             data-ocid="patients.search_input"
-            placeholder="Search patients..."
+            placeholder="Search by name or UID (e.g. BH-0001)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 h-9 text-sm"
@@ -416,7 +451,7 @@ export default function Patients() {
         </Button>
       </div>
 
-      {/* Table / Cards */}
+      {/* Table */}
       {isLoading ? (
         <div data-ocid="patients.loading_state" className="space-y-2">
           {[1, 2, 3, 4].map((i) => (
@@ -454,7 +489,7 @@ export default function Patients() {
               <thead>
                 <tr className="border-b border-border bg-muted/30">
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">
-                    #
+                    UID
                   </th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground">
                     Name
@@ -483,8 +518,10 @@ export default function Patients() {
                     data-ocid={`patients.item.${idx + 1}`}
                     className="border-b border-border/50 last:border-0 hover:bg-muted/20 transition-colors"
                   >
-                    <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {idx + 1}
+                    <td className="px-4 py-3">
+                      <span className="font-mono text-xs bg-pink-50 text-pink-700 px-2 py-0.5 rounded font-semibold">
+                        {formatUID(p.id)}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <button
@@ -545,6 +582,20 @@ export default function Patients() {
         size="xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Show UID if editing */}
+          {editingPatient && (
+            <div className="bg-pink-50 border border-pink-200 rounded-lg p-3">
+              <p className="text-xs text-pink-500 font-medium">
+                Registration Number (UID)
+              </p>
+              <p className="text-base font-bold font-mono text-pink-700 mt-0.5">
+                {formatUID(editingPatient.id)}
+              </p>
+              <p className="text-xs text-pink-400 mt-0.5">
+                This number is permanent and cannot be changed.
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="p-name">Full Name *</Label>

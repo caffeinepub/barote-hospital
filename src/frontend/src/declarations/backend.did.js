@@ -71,6 +71,11 @@ export const T__3 = IDL.Record({
   'patientName' : IDL.Text,
   'resultDate' : IDL.Opt(IDL.Int),
 });
+export const T__1 = IDL.Record({
+  'dosage' : IDL.Text,
+  'name' : IDL.Text,
+  'quantity' : IDL.Nat,
+});
 export const BloodType = IDL.Variant({
   'abNeg' : IDL.Null,
   'abPos' : IDL.Null,
@@ -99,11 +104,6 @@ export const T__2 = IDL.Record({
   'gender' : Gender,
   'allergies' : IDL.Text,
 });
-export const T__1 = IDL.Record({
-  'dosage' : IDL.Text,
-  'name' : IDL.Text,
-  'quantity' : IDL.Nat,
-});
 export const T = IDL.Record({
   'id' : IDL.Nat,
   'patientId' : IDL.Nat,
@@ -115,24 +115,69 @@ export const T = IDL.Record({
   'doctorName' : IDL.Text,
   'medicines' : IDL.Vec(T__1),
 });
+export const T__9 = IDL.Record({
+  'id' : IDL.Nat,
+  'categoryId' : IDL.Nat,
+  'categoryName' : IDL.Text,
+  'defaultDosage' : IDL.Text,
+  'name' : IDL.Text,
+});
+export const T__8 = IDL.Record({ 'id' : IDL.Nat, 'name' : IDL.Text });
+export const T__7 = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'notes' : IDL.Text,
+  'doctorName' : IDL.Text,
+  'medicines' : IDL.Vec(T__1),
+});
 
 export const idlService = IDL.Service({
   'createAppointment' : IDL.Func([T__6], [IDL.Nat], []),
   'createBill' : IDL.Func([T__5], [IDL.Nat], []),
   'createConsultation' : IDL.Func([T__4], [IDL.Nat], []),
   'createLabOrder' : IDL.Func([T__3], [IDL.Nat], []),
+  'createMedicineCatalogItem' : IDL.Func(
+      [
+        IDL.Record({
+          'categoryId' : IDL.Nat,
+          'defaultDosage' : IDL.Text,
+          'name' : IDL.Text,
+        }),
+      ],
+      [IDL.Nat],
+      [],
+    ),
+  'createMedicineCategory' : IDL.Func([IDL.Text], [IDL.Nat], []),
+  'createModelPrescription' : IDL.Func(
+      [
+        IDL.Record({
+          'name' : IDL.Text,
+          'notes' : IDL.Text,
+          'doctorName' : IDL.Text,
+          'medicines' : IDL.Vec(T__1),
+        }),
+      ],
+      [IDL.Nat],
+      [],
+    ),
   'createPatient' : IDL.Func([T__2], [IDL.Nat], []),
   'createPrescription' : IDL.Func([T], [IDL.Nat], []),
   'deleteAppointment' : IDL.Func([IDL.Nat], [], []),
   'deleteBill' : IDL.Func([IDL.Nat], [], []),
   'deleteConsultation' : IDL.Func([IDL.Nat], [], []),
   'deleteLabOrder' : IDL.Func([IDL.Nat], [], []),
+  'deleteMedicineCatalogItem' : IDL.Func([IDL.Nat], [], []),
+  'deleteMedicineCategory' : IDL.Func([IDL.Nat], [], []),
+  'deleteModelPrescription' : IDL.Func([IDL.Nat], [], []),
   'deletePatient' : IDL.Func([IDL.Nat], [], []),
   'deletePrescription' : IDL.Func([IDL.Nat], [], []),
   'getAllAppointments' : IDL.Func([], [IDL.Vec(T__6)], ['query']),
   'getAllBills' : IDL.Func([], [IDL.Vec(T__5)], ['query']),
   'getAllConsultations' : IDL.Func([], [IDL.Vec(T__4)], ['query']),
   'getAllLabOrders' : IDL.Func([], [IDL.Vec(T__3)], ['query']),
+  'getAllMedicineCatalogItems' : IDL.Func([], [IDL.Vec(T__9)], ['query']),
+  'getAllMedicineCategories' : IDL.Func([], [IDL.Vec(T__8)], ['query']),
+  'getAllModelPrescriptions' : IDL.Func([], [IDL.Vec(T__7)], ['query']),
   'getAllPatients' : IDL.Func([], [IDL.Vec(T__2)], ['query']),
   'getAllPrescriptions' : IDL.Func([], [IDL.Vec(T)], ['query']),
   'getAppointment' : IDL.Func([IDL.Nat], [T__6], ['query']),
@@ -163,6 +208,14 @@ export const idlService = IDL.Service({
     ),
   'getLabOrder' : IDL.Func([IDL.Nat], [T__3], ['query']),
   'getLabOrdersByPatientId' : IDL.Func([IDL.Nat], [IDL.Vec(T__3)], ['query']),
+  'getMedicineCatalogItem' : IDL.Func([IDL.Nat], [T__9], ['query']),
+  'getMedicineCatalogItemsByCategory' : IDL.Func(
+      [IDL.Nat],
+      [IDL.Vec(T__9)],
+      ['query'],
+    ),
+  'getMedicineCategory' : IDL.Func([IDL.Nat], [T__8], ['query']),
+  'getModelPrescription' : IDL.Func([IDL.Nat], [T__7], ['query']),
   'getPatient' : IDL.Func([IDL.Nat], [T__2], ['query']),
   'getPrescription' : IDL.Func([IDL.Nat], [T], ['query']),
   'getPrescriptionsByPatientId' : IDL.Func([IDL.Nat], [IDL.Vec(T)], ['query']),
@@ -170,6 +223,32 @@ export const idlService = IDL.Service({
   'updateBill' : IDL.Func([IDL.Nat, T__5], [], []),
   'updateConsultation' : IDL.Func([IDL.Nat, T__4], [], []),
   'updateLabOrder' : IDL.Func([IDL.Nat, T__3], [], []),
+  'updateMedicineCatalogItem' : IDL.Func(
+      [
+        IDL.Nat,
+        IDL.Record({
+          'categoryId' : IDL.Nat,
+          'defaultDosage' : IDL.Text,
+          'name' : IDL.Text,
+        }),
+      ],
+      [],
+      [],
+    ),
+  'updateMedicineCategory' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'updateModelPrescription' : IDL.Func(
+      [
+        IDL.Nat,
+        IDL.Record({
+          'name' : IDL.Text,
+          'notes' : IDL.Text,
+          'doctorName' : IDL.Text,
+          'medicines' : IDL.Vec(T__1),
+        }),
+      ],
+      [],
+      [],
+    ),
   'updatePatient' : IDL.Func([IDL.Nat, T__2], [], []),
   'updatePrescription' : IDL.Func([IDL.Nat, T], [], []),
 });
@@ -234,6 +313,11 @@ export const idlFactory = ({ IDL }) => {
     'patientName' : IDL.Text,
     'resultDate' : IDL.Opt(IDL.Int),
   });
+  const T__1 = IDL.Record({
+    'dosage' : IDL.Text,
+    'name' : IDL.Text,
+    'quantity' : IDL.Nat,
+  });
   const BloodType = IDL.Variant({
     'abNeg' : IDL.Null,
     'abPos' : IDL.Null,
@@ -262,11 +346,6 @@ export const idlFactory = ({ IDL }) => {
     'gender' : Gender,
     'allergies' : IDL.Text,
   });
-  const T__1 = IDL.Record({
-    'dosage' : IDL.Text,
-    'name' : IDL.Text,
-    'quantity' : IDL.Nat,
-  });
   const T = IDL.Record({
     'id' : IDL.Nat,
     'patientId' : IDL.Nat,
@@ -278,24 +357,69 @@ export const idlFactory = ({ IDL }) => {
     'doctorName' : IDL.Text,
     'medicines' : IDL.Vec(T__1),
   });
+  const T__9 = IDL.Record({
+    'id' : IDL.Nat,
+    'categoryId' : IDL.Nat,
+    'categoryName' : IDL.Text,
+    'defaultDosage' : IDL.Text,
+    'name' : IDL.Text,
+  });
+  const T__8 = IDL.Record({ 'id' : IDL.Nat, 'name' : IDL.Text });
+  const T__7 = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'notes' : IDL.Text,
+    'doctorName' : IDL.Text,
+    'medicines' : IDL.Vec(T__1),
+  });
   
   return IDL.Service({
     'createAppointment' : IDL.Func([T__6], [IDL.Nat], []),
     'createBill' : IDL.Func([T__5], [IDL.Nat], []),
     'createConsultation' : IDL.Func([T__4], [IDL.Nat], []),
     'createLabOrder' : IDL.Func([T__3], [IDL.Nat], []),
+    'createMedicineCatalogItem' : IDL.Func(
+        [
+          IDL.Record({
+            'categoryId' : IDL.Nat,
+            'defaultDosage' : IDL.Text,
+            'name' : IDL.Text,
+          }),
+        ],
+        [IDL.Nat],
+        [],
+      ),
+    'createMedicineCategory' : IDL.Func([IDL.Text], [IDL.Nat], []),
+    'createModelPrescription' : IDL.Func(
+        [
+          IDL.Record({
+            'name' : IDL.Text,
+            'notes' : IDL.Text,
+            'doctorName' : IDL.Text,
+            'medicines' : IDL.Vec(T__1),
+          }),
+        ],
+        [IDL.Nat],
+        [],
+      ),
     'createPatient' : IDL.Func([T__2], [IDL.Nat], []),
     'createPrescription' : IDL.Func([T], [IDL.Nat], []),
     'deleteAppointment' : IDL.Func([IDL.Nat], [], []),
     'deleteBill' : IDL.Func([IDL.Nat], [], []),
     'deleteConsultation' : IDL.Func([IDL.Nat], [], []),
     'deleteLabOrder' : IDL.Func([IDL.Nat], [], []),
+    'deleteMedicineCatalogItem' : IDL.Func([IDL.Nat], [], []),
+    'deleteMedicineCategory' : IDL.Func([IDL.Nat], [], []),
+    'deleteModelPrescription' : IDL.Func([IDL.Nat], [], []),
     'deletePatient' : IDL.Func([IDL.Nat], [], []),
     'deletePrescription' : IDL.Func([IDL.Nat], [], []),
     'getAllAppointments' : IDL.Func([], [IDL.Vec(T__6)], ['query']),
     'getAllBills' : IDL.Func([], [IDL.Vec(T__5)], ['query']),
     'getAllConsultations' : IDL.Func([], [IDL.Vec(T__4)], ['query']),
     'getAllLabOrders' : IDL.Func([], [IDL.Vec(T__3)], ['query']),
+    'getAllMedicineCatalogItems' : IDL.Func([], [IDL.Vec(T__9)], ['query']),
+    'getAllMedicineCategories' : IDL.Func([], [IDL.Vec(T__8)], ['query']),
+    'getAllModelPrescriptions' : IDL.Func([], [IDL.Vec(T__7)], ['query']),
     'getAllPatients' : IDL.Func([], [IDL.Vec(T__2)], ['query']),
     'getAllPrescriptions' : IDL.Func([], [IDL.Vec(T)], ['query']),
     'getAppointment' : IDL.Func([IDL.Nat], [T__6], ['query']),
@@ -326,6 +450,14 @@ export const idlFactory = ({ IDL }) => {
       ),
     'getLabOrder' : IDL.Func([IDL.Nat], [T__3], ['query']),
     'getLabOrdersByPatientId' : IDL.Func([IDL.Nat], [IDL.Vec(T__3)], ['query']),
+    'getMedicineCatalogItem' : IDL.Func([IDL.Nat], [T__9], ['query']),
+    'getMedicineCatalogItemsByCategory' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Vec(T__9)],
+        ['query'],
+      ),
+    'getMedicineCategory' : IDL.Func([IDL.Nat], [T__8], ['query']),
+    'getModelPrescription' : IDL.Func([IDL.Nat], [T__7], ['query']),
     'getPatient' : IDL.Func([IDL.Nat], [T__2], ['query']),
     'getPrescription' : IDL.Func([IDL.Nat], [T], ['query']),
     'getPrescriptionsByPatientId' : IDL.Func(
@@ -337,6 +469,32 @@ export const idlFactory = ({ IDL }) => {
     'updateBill' : IDL.Func([IDL.Nat, T__5], [], []),
     'updateConsultation' : IDL.Func([IDL.Nat, T__4], [], []),
     'updateLabOrder' : IDL.Func([IDL.Nat, T__3], [], []),
+    'updateMedicineCatalogItem' : IDL.Func(
+        [
+          IDL.Nat,
+          IDL.Record({
+            'categoryId' : IDL.Nat,
+            'defaultDosage' : IDL.Text,
+            'name' : IDL.Text,
+          }),
+        ],
+        [],
+        [],
+      ),
+    'updateMedicineCategory' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'updateModelPrescription' : IDL.Func(
+        [
+          IDL.Nat,
+          IDL.Record({
+            'name' : IDL.Text,
+            'notes' : IDL.Text,
+            'doctorName' : IDL.Text,
+            'medicines' : IDL.Vec(T__1),
+          }),
+        ],
+        [],
+        [],
+      ),
     'updatePatient' : IDL.Func([IDL.Nat, T__2], [], []),
     'updatePrescription' : IDL.Func([IDL.Nat, T], [], []),
   });

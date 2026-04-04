@@ -4,6 +4,9 @@ import type {
   T__5 as Bill,
   T__4 as Consultation,
   T__3 as LabOrder,
+  T__9 as MedicineCatalogItem,
+  T__8 as MedicineCategory,
+  T__7 as ModelPrescription,
   T__2 as Patient,
   T as Prescription,
 } from "../backend";
@@ -277,5 +280,161 @@ export function useDashboardStats() {
       return actor.getDashboardStats();
     },
     enabled: !!actor && !isFetching,
+  });
+}
+
+// --- Medicine Categories ---
+export function useMedicineCategories() {
+  const { actor, isFetching } = useActor();
+  return useQuery<MedicineCategory[]>({
+    queryKey: ["medicineCategories"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllMedicineCategories();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useCreateMedicineCategory() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => actor!.createMedicineCategory(name),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["medicineCategories"] }),
+  });
+}
+
+export function useUpdateMedicineCategory() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: bigint; name: string }) =>
+      actor!.updateMedicineCategory(id, name),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["medicineCategories"] });
+      qc.invalidateQueries({ queryKey: ["medicineCatalogItems"] });
+    },
+  });
+}
+
+export function useDeleteMedicineCategory() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: bigint) => actor!.deleteMedicineCategory(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["medicineCategories"] });
+      qc.invalidateQueries({ queryKey: ["medicineCatalogItems"] });
+    },
+  });
+}
+
+// --- Medicine Catalog Items ---
+export function useMedicineCatalogItems() {
+  const { actor, isFetching } = useActor();
+  return useQuery<MedicineCatalogItem[]>({
+    queryKey: ["medicineCatalogItems"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllMedicineCatalogItems();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useCreateMedicineCatalogItem() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (item: {
+      categoryId: bigint;
+      defaultDosage: string;
+      name: string;
+    }) => actor!.createMedicineCatalogItem(item),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["medicineCatalogItems"] }),
+  });
+}
+
+export function useUpdateMedicineCatalogItem() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      item,
+    }: {
+      id: bigint;
+      item: { categoryId: bigint; defaultDosage: string; name: string };
+    }) => actor!.updateMedicineCatalogItem(id, item),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["medicineCatalogItems"] }),
+  });
+}
+
+export function useDeleteMedicineCatalogItem() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: bigint) => actor!.deleteMedicineCatalogItem(id),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["medicineCatalogItems"] }),
+  });
+}
+
+// --- Model Prescriptions ---
+export function useModelPrescriptions() {
+  const { actor, isFetching } = useActor();
+  return useQuery<ModelPrescription[]>({
+    queryKey: ["modelPrescriptions"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllModelPrescriptions();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useCreateModelPrescription() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (model: {
+      name: string;
+      notes: string;
+      doctorName: string;
+      medicines: Array<{ name: string; dosage: string; quantity: bigint }>;
+    }) => actor!.createModelPrescription(model),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["modelPrescriptions"] }),
+  });
+}
+
+export function useUpdateModelPrescription() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      model,
+    }: {
+      id: bigint;
+      model: {
+        name: string;
+        notes: string;
+        doctorName: string;
+        medicines: Array<{ name: string; dosage: string; quantity: bigint }>;
+      };
+    }) => actor!.updateModelPrescription(id, model),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["modelPrescriptions"] }),
+  });
+}
+
+export function useDeleteModelPrescription() {
+  const { actor } = useActor();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: bigint) => actor!.deleteModelPrescription(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["modelPrescriptions"] }),
   });
 }

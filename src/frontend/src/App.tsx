@@ -7,6 +7,7 @@ import Billing from "./pages/Billing";
 import Consultations from "./pages/Consultations";
 import Dashboard from "./pages/Dashboard";
 import LabOrders from "./pages/LabOrders";
+import MedicineCatalog from "./pages/MedicineCatalog";
 import Patients from "./pages/Patients";
 import Prescriptions from "./pages/Prescriptions";
 import Staff from "./pages/Staff";
@@ -28,6 +29,8 @@ export default function App() {
         return <Consultations onNavigate={setActivePage} />;
       case "prescriptions":
         return <Prescriptions />;
+      case "medicineCatalog":
+        return <MedicineCatalog />;
       case "lab":
         return <LabOrders />;
       case "billing":

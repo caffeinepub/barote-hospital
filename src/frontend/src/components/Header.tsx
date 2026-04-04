@@ -8,6 +8,7 @@ const PAGE_TITLES: Record<Page, string> = {
   appointments: "Appointments",
   consultations: "Consultations",
   prescriptions: "Prescriptions",
+  medicineCatalog: "Medicine Catalog",
   lab: "Lab & Diagnostics",
   billing: "Billing",
   staff: "Staff Management",

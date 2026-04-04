@@ -8,6 +8,9 @@ export type {
   T__5 as Bill,
   T__1 as Medicine,
   Item as BillItem,
+  T__7 as ModelPrescription,
+  T__8 as MedicineCategory,
+  T__9 as MedicineCatalogItem,
 } from "./backend";
 export {
   BloodType,
@@ -25,7 +28,8 @@ export type Page =
   | "prescriptions"
   | "lab"
   | "billing"
-  | "staff";
+  | "staff"
+  | "medicineCatalog";
 
 // Date helpers
 export function nsToDate(ns: bigint): Date {
@@ -72,4 +76,9 @@ export function isToday(ns: bigint): boolean {
     d.getMonth() === now.getMonth() &&
     d.getDate() === now.getDate()
   );
+}
+
+// Format patient UID
+export function formatUID(id: bigint | number): string {
+  return `BH-${String(Number(id)).padStart(4, "0")}`;
 }

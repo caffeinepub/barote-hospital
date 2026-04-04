@@ -89,6 +89,34 @@ export class ExternalBlob {
         return this;
     }
 }
+export interface T__7 {
+    id: bigint;
+    name: string;
+    notes: string;
+    doctorName: string;
+    medicines: Array<T__1>;
+}
+export interface T__1 {
+    dosage: string;
+    name: string;
+    quantity: bigint;
+}
+export interface T__8 {
+    id: bigint;
+    name: string;
+}
+export interface T__4 {
+    id: bigint;
+    patientId: bigint;
+    date: bigint;
+    treatment: string;
+    diagnosis: string;
+    notes: string;
+    patientName: string;
+    doctorName: string;
+    appointmentId: bigint;
+    chiefComplaint: string;
+}
 export interface T__3 {
     id: bigint;
     status: Status;
@@ -103,6 +131,13 @@ export interface T__3 {
 export interface Item {
     description: string;
     amount: number;
+}
+export interface T__9 {
+    id: bigint;
+    categoryId: bigint;
+    categoryName: string;
+    defaultDosage: string;
+    name: string;
 }
 export interface T__2 {
     id: bigint;
@@ -128,11 +163,6 @@ export interface T {
     doctorName: string;
     medicines: Array<T__1>;
 }
-export interface T__1 {
-    dosage: string;
-    name: string;
-    quantity: bigint;
-}
 export interface T__5 {
     id: bigint;
     status: Status__1;
@@ -153,18 +183,6 @@ export interface T__6 {
     patientName: string;
     doctorName: string;
     reason: string;
-}
-export interface T__4 {
-    id: bigint;
-    patientId: bigint;
-    date: bigint;
-    treatment: string;
-    diagnosis: string;
-    notes: string;
-    patientName: string;
-    doctorName: string;
-    appointmentId: bigint;
-    chiefComplaint: string;
 }
 export enum BloodType {
     abNeg = "abNeg",
@@ -201,18 +219,36 @@ export interface backendInterface {
     createBill(bill: T__5): Promise<bigint>;
     createConsultation(consultation: T__4): Promise<bigint>;
     createLabOrder(labOrder: T__3): Promise<bigint>;
+    createMedicineCatalogItem(item: {
+        categoryId: bigint;
+        defaultDosage: string;
+        name: string;
+    }): Promise<bigint>;
+    createMedicineCategory(name: string): Promise<bigint>;
+    createModelPrescription(model: {
+        name: string;
+        notes: string;
+        doctorName: string;
+        medicines: Array<T__1>;
+    }): Promise<bigint>;
     createPatient(patient: T__2): Promise<bigint>;
     createPrescription(prescription: T): Promise<bigint>;
     deleteAppointment(id: bigint): Promise<void>;
     deleteBill(id: bigint): Promise<void>;
     deleteConsultation(id: bigint): Promise<void>;
     deleteLabOrder(id: bigint): Promise<void>;
+    deleteMedicineCatalogItem(id: bigint): Promise<void>;
+    deleteMedicineCategory(id: bigint): Promise<void>;
+    deleteModelPrescription(id: bigint): Promise<void>;
     deletePatient(id: bigint): Promise<void>;
     deletePrescription(id: bigint): Promise<void>;
     getAllAppointments(): Promise<Array<T__6>>;
     getAllBills(): Promise<Array<T__5>>;
     getAllConsultations(): Promise<Array<T__4>>;
     getAllLabOrders(): Promise<Array<T__3>>;
+    getAllMedicineCatalogItems(): Promise<Array<T__9>>;
+    getAllMedicineCategories(): Promise<Array<T__8>>;
+    getAllModelPrescriptions(): Promise<Array<T__7>>;
     getAllPatients(): Promise<Array<T__2>>;
     getAllPrescriptions(): Promise<Array<T>>;
     getAppointment(id: bigint): Promise<T__6>;
@@ -229,6 +265,10 @@ export interface backendInterface {
     }>;
     getLabOrder(id: bigint): Promise<T__3>;
     getLabOrdersByPatientId(patientId: bigint): Promise<Array<T__3>>;
+    getMedicineCatalogItem(id: bigint): Promise<T__9>;
+    getMedicineCatalogItemsByCategory(categoryId: bigint): Promise<Array<T__9>>;
+    getMedicineCategory(id: bigint): Promise<T__8>;
+    getModelPrescription(id: bigint): Promise<T__7>;
     getPatient(id: bigint): Promise<T__2>;
     getPrescription(id: bigint): Promise<T>;
     getPrescriptionsByPatientId(patientId: bigint): Promise<Array<T>>;
@@ -236,6 +276,18 @@ export interface backendInterface {
     updateBill(id: bigint, bill: T__5): Promise<void>;
     updateConsultation(id: bigint, consultation: T__4): Promise<void>;
     updateLabOrder(id: bigint, labOrder: T__3): Promise<void>;
+    updateMedicineCatalogItem(id: bigint, item: {
+        categoryId: bigint;
+        defaultDosage: string;
+        name: string;
+    }): Promise<void>;
+    updateMedicineCategory(id: bigint, name: string): Promise<void>;
+    updateModelPrescription(id: bigint, model: {
+        name: string;
+        notes: string;
+        doctorName: string;
+        medicines: Array<T__1>;
+    }): Promise<void>;
     updatePatient(id: bigint, patient: T__2): Promise<void>;
     updatePrescription(id: bigint, prescription: T): Promise<void>;
 }
@@ -295,6 +347,57 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.createLabOrder(to_candid_T__3_n9(this._uploadFile, this._downloadFile, arg0));
+            return result;
+        }
+    }
+    async createMedicineCatalogItem(arg0: {
+        categoryId: bigint;
+        defaultDosage: string;
+        name: string;
+    }): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createMedicineCatalogItem(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createMedicineCatalogItem(arg0);
+            return result;
+        }
+    }
+    async createMedicineCategory(arg0: string): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createMedicineCategory(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createMedicineCategory(arg0);
+            return result;
+        }
+    }
+    async createModelPrescription(arg0: {
+        name: string;
+        notes: string;
+        doctorName: string;
+        medicines: Array<T__1>;
+    }): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createModelPrescription(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createModelPrescription(arg0);
             return result;
         }
     }
@@ -382,6 +485,48 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async deleteMedicineCatalogItem(arg0: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.deleteMedicineCatalogItem(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.deleteMedicineCatalogItem(arg0);
+            return result;
+        }
+    }
+    async deleteMedicineCategory(arg0: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.deleteMedicineCategory(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.deleteMedicineCategory(arg0);
+            return result;
+        }
+    }
+    async deleteModelPrescription(arg0: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.deleteModelPrescription(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.deleteModelPrescription(arg0);
+            return result;
+        }
+    }
     async deletePatient(arg0: bigint): Promise<void> {
         if (this.processError) {
             try {
@@ -464,6 +609,48 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getAllLabOrders();
             return from_candid_vec_n32(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getAllMedicineCatalogItems(): Promise<Array<T__9>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllMedicineCatalogItems();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllMedicineCatalogItems();
+            return result;
+        }
+    }
+    async getAllMedicineCategories(): Promise<Array<T__8>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllMedicineCategories();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllMedicineCategories();
+            return result;
+        }
+    }
+    async getAllModelPrescriptions(): Promise<Array<T__7>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllModelPrescriptions();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllModelPrescriptions();
+            return result;
         }
     }
     async getAllPatients(): Promise<Array<T__2>> {
@@ -625,6 +812,62 @@ export class Backend implements backendInterface {
             return from_candid_vec_n32(this._uploadFile, this._downloadFile, result);
         }
     }
+    async getMedicineCatalogItem(arg0: bigint): Promise<T__9> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMedicineCatalogItem(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMedicineCatalogItem(arg0);
+            return result;
+        }
+    }
+    async getMedicineCatalogItemsByCategory(arg0: bigint): Promise<Array<T__9>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMedicineCatalogItemsByCategory(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMedicineCatalogItemsByCategory(arg0);
+            return result;
+        }
+    }
+    async getMedicineCategory(arg0: bigint): Promise<T__8> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMedicineCategory(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMedicineCategory(arg0);
+            return result;
+        }
+    }
+    async getModelPrescription(arg0: bigint): Promise<T__7> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getModelPrescription(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getModelPrescription(arg0);
+            return result;
+        }
+    }
     async getPatient(arg0: bigint): Promise<T__2> {
         if (this.processError) {
             try {
@@ -720,6 +963,57 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.updateLabOrder(arg0, to_candid_T__3_n9(this._uploadFile, this._downloadFile, arg1));
+            return result;
+        }
+    }
+    async updateMedicineCatalogItem(arg0: bigint, arg1: {
+        categoryId: bigint;
+        defaultDosage: string;
+        name: string;
+    }): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateMedicineCatalogItem(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateMedicineCatalogItem(arg0, arg1);
+            return result;
+        }
+    }
+    async updateMedicineCategory(arg0: bigint, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateMedicineCategory(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateMedicineCategory(arg0, arg1);
+            return result;
+        }
+    }
+    async updateModelPrescription(arg0: bigint, arg1: {
+        name: string;
+        notes: string;
+        doctorName: string;
+        medicines: Array<T__1>;
+    }): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateModelPrescription(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateModelPrescription(arg0, arg1);
             return result;
         }
     }
